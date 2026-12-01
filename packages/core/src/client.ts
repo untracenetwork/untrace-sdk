@@ -38,6 +38,7 @@ import {
   UntraceTimeoutError,
   UntraceTooLargeError,
   UntraceUnavailableError,
+  UntraceUnsupportedFormatError,
 } from "./errors"
 import { decryptUte1, encryptUte1, newFileKey, UTE1_DEFAULT_CHUNK_BYTES, ute1SealedLength } from "./ute1"
 
@@ -586,7 +587,8 @@ export class UntraceClient {
     const keys = await this.clientKeys()
     try {
       return openSealed(sealed, keys.boxSecretKey)
-    } catch {
+    } catch (error) {
+      if (error instanceof UntraceUnsupportedFormatError) throw error
       throw new UntraceIntegrityError("untrace: this client key cannot open the file key sealed to it")
     }
   }
@@ -599,7 +601,8 @@ export class UntraceClient {
     const start = await this.openFileKey(sealed)
     try {
       return await openKeyPath(start, keyPath ?? [])
-    } catch {
+    } catch (error) {
+      if (error instanceof UntraceUnsupportedFormatError) throw error
       throw new UntraceIntegrityError("untrace: the key path to this folder or file does not open with this client key")
     } finally {
       start.fill(0)
@@ -1097,7 +1100,8 @@ export class SharesApi {
       if (!share.sealedKey) throw invalid("untrace: this share carries no sealed key")
       try {
         key = openSealed(share.sealedKey, input.shareSecretKey)
-      } catch {
+      } catch (error) {
+        if (error instanceof UntraceUnsupportedFormatError) throw error
         throw new UntraceIntegrityError("untrace: this sharing key cannot open the offered key")
       }
     } else {

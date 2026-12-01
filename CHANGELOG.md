@@ -8,6 +8,13 @@ Thin wrappers over the Untrace Drive API v1, typed from the Drive OpenAPI contra
 (`docs/api/openapi.yaml` at untrace-drive main `7b270d9`, recorded in `contract/SOURCE.json`).
 Licence changes from MIT to Apache-2.0.
 
+### Sealed-key format errors
+
+- Opening a sealed key tagged `ub2.` throws `UntraceUnsupportedFormatError` (code
+  `unsupported_format`, `format: "ub2"`, not retryable). Open that share in Drive. The SDK does
+  not decrypt `ub2`; legacy sealed keys still use the same path. `shares.accept`, file keys and
+  key paths preserve this error rather than reporting a wrong key.
+
 ### Files vaults
 
 - `folders.create({ name, vault: true })` makes a top-level folder a Files vault on the owner's Vault
