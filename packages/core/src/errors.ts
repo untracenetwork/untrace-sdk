@@ -196,6 +196,16 @@ export class UntraceServerError extends UntraceError {
   }
 }
 
+/** A sealed-key format this SDK cannot open. This is a local refusal, not a bad-key error. */
+export class UntraceUnsupportedFormatError extends UntraceError {
+  readonly format = "ub2"
+
+  constructor() {
+    super({ status: 0, code: "unsupported_format", message: "untrace: this SDK cannot open ub2 sealed keys; open the share in Drive" })
+    this.name = "UntraceUnsupportedFormatError"
+  }
+}
+
 /** A sealed key, a signature or a UTE1 body failed a local check. Nothing was trusted. */
 export class UntraceIntegrityError extends UntraceError {
   constructor(message: string) {

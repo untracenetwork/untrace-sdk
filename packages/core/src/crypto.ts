@@ -23,6 +23,7 @@ import { ed25519, x25519 } from "@noble/curves/ed25519"
 import { hsalsa, xsalsa20poly1305 } from "@noble/ciphers/salsa"
 import { sha256 } from "@noble/hashes/sha2"
 
+import { UntraceUnsupportedFormatError } from "./errors"
 import { concatBytes, fromBase58, fromBase64, toBase64, toBase64Url, utf8 } from "./encoding"
 
 export const CLIENT_OAUTH_INFO = "untrace:client-key:oauth:v1"
@@ -192,6 +193,7 @@ export function sealToPublicKey(secret: Uint8Array, recipientPublicKey: Uint8Arr
 
 /** Open a sealed key. Throws on a wrong key or a tampered blob. */
 export function openSealed(blob: string, mySecretKey: Uint8Array): Uint8Array {
+  if (blob.startsWith("ub2.")) throw new UntraceUnsupportedFormatError()
   const bytes = fromBase64(blob)
   if (bytes.length <= 32 + 24 + 16) throw new Error("untrace: sealed key is too short")
   const k = boxBefore(bytes.subarray(0, 32), mySecretKey)
